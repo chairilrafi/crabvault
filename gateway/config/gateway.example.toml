@@ -1,0 +1,15 @@
+# Crabvault gateway configuration.
+# Copy to `config/gateway.toml` and edit. This file is committed as a template;
+# your real keys live in the git-ignored `gateway.toml`.
+bind_addr = "0.0.0.0:8080"
+key_prefix = "crabvault"
+
+[[apps]]
+name = "accounts"
+api_key = "replace-with-a-long-random-secret"
+allowed_buckets = ["avatars", "documents"]
+
+[[apps]]
+name = "chat"
+api_key = "another-long-random-secret"
+allowed_buckets = ["attachments"]
