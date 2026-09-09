@@ -1,0 +1,12 @@
+bind_addr = "0.0.0.0:8080"
+key_prefix = "crabvault"
+
+[[apps]]
+name = "accounts"
+api_key = "replace-with-a-long-random-secret"
+allowed_buckets = ["avatars", "documents"]
+
+[[apps]]
+name = "chat"
+api_key = "another-long-random-secret"
+allowed_buckets = ["attachments"]

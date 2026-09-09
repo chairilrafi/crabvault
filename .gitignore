@@ -1,4 +1,10 @@
 /target
 .env
 config/gateway.toml
+gateway/config/gateway.toml
+infra/.env
 *.local
+/data
+/logs
+caddy_data
+caddy_config

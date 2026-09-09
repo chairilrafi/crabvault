@@ -1,0 +1,18 @@
+# Example Caddyfile for exposing the gateway over HTTPS with automatic TLS.
+#
+# Set PUBLIC_HOST to your domain (e.g. files.example.com) and PUBLIC_BASE_URL to
+# https://files.example.com when enabling the `tls` profile in docker-compose.yml.
+#
+#   PUBLIC_HOST=files.example.com docker compose --profile tls up -d
+#
+# For homelab / LAN-only use, comment out the block below and use the plain HTTP
+# variant at the bottom (no automatic TLS; put Caddy behind your own TLS or VPN).
+
+{env.PUBLIC_HOST} {
+    reverse_proxy gateway:8080
+}
+
+# --- Plain HTTP alternative for local/LAN use ---
+# :80 {
+#     reverse_proxy gateway:8080
+# }
