@@ -11,4 +11,6 @@ pub struct AppState {
     pub config: Arc<GatewayConfig>,
     pub s3: Client,
     pub limiter: AppLimiter,
+    /// Public base URL used to build read URLs, e.g. "https://files.example.com".
+    pub public_base_url: String,
 }
