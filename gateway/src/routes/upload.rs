@@ -61,7 +61,7 @@ pub async fn upload(
 
     let etag = crate::s3::put_object(&state.s3, &bucket, &key, Bytes::from(stored))
         .await
-        .map_err(ApiError::Internal)?;
+        .map_err(ApiError::from)?;
 
     let public_base = state.public_base_url.clone();
     let url = format!("{public_base}/files/{}/{bucket}/{path}", app.name);

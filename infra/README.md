@@ -57,3 +57,21 @@ Caddy obtains a Let's Encrypt certificate automatically.
 - `RUSTFS_UNSAFE_BYPASS_DISK_CHECK=false` is the default; flip it to `true` only for
   throwaway single-disk testing.
 - Buckets must exist before uploads. Crabvault does not create them (see non-goals).
+- If host ports `9000/9001` are taken (e.g. a MinIO container), remap RustFS's published
+  ports by editing the `ports:` list under `rustfs` in `docker-compose.yml`.
+
+## Live smoke test
+
+The gateway has a live S3 smoke test that needs a running store (skipped otherwise):
+
+```bash
+docker run -d --name cv-smoke-rustfs -p 9010:9000 -p 9011:9001 \
+  -e RUSTFS_VOLUMES=/data/rustfs0 \
+  -e RUSTFS_ACCESS_KEY=crabroot -e RUSTFS_SECRET_KEY=crabsecret123 \
+  -e RUSTFS_UNSAFE_BYPASS_DISK_CHECK=true -v cv_smoke_data:/data \
+  rustfs/rustfs:latest
+
+CV_SMOKE_S3_ENDPOINT=http://localhost:9010 \
+S3_ACCESS_KEY=crabroot S3_SECRET_KEY=crabsecret123 \
+cargo test --test live_s3
+```

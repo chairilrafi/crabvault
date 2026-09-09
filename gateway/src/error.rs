@@ -55,6 +55,15 @@ impl ApiError {
     }
 }
 
+impl From<crate::s3::S3Error> for ApiError {
+    fn from(e: crate::s3::S3Error) -> Self {
+        match e {
+            crate::s3::S3Error::NotFound => ApiError::NotFound("resource not found".into()),
+            crate::s3::S3Error::Other(msg) => ApiError::Internal(msg),
+        }
+    }
+}
+
 /// RFC 7807 problem detail document.
 #[derive(Debug, Serialize)]
 pub struct Problem {

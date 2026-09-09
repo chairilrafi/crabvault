@@ -49,7 +49,7 @@ pub async fn list(
 
     let keys = crate::s3::list_objects(&state.s3, &bucket, &raw_prefix)
         .await
-        .map_err(ApiError::Internal)?;
+        .map_err(ApiError::from)?;
 
     let keys: Vec<String> = keys
         .into_iter()

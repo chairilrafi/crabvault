@@ -56,10 +56,10 @@ async fn serve(state: &AppState, bucket: &str, path: &str) -> Result<impl IntoRe
 
     let bytes = match crate::s3::get_object(&state.s3, bucket, &key).await {
         Ok(b) => b,
-        Err(e) if e.contains("NoSuchKey") || e.contains("NotFound") || e.contains("404") => {
+        Err(crate::s3::S3Error::NotFound) => {
             return Err(ApiError::NotFound(format!("{bucket}/{path}")));
         }
-        Err(e) => return Err(ApiError::Internal(e)),
+        Err(e) => return Err(ApiError::Internal(e.to_string())),
     };
 
     let content_type = infer_content_type(path);

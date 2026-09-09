@@ -44,7 +44,7 @@ pub async fn delete(
 
     crate::s3::delete_object(&state.s3, &bucket, &key)
         .await
-        .map_err(ApiError::Internal)?;
+        .map_err(ApiError::from)?;
 
     Ok(StatusCode::NO_CONTENT)
 }
