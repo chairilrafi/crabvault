@@ -1,6 +1,7 @@
 pub mod auth;
 pub mod compress;
 pub mod config;
+pub mod docs;
 pub mod error;
 pub mod mapper;
 pub mod rate_limit;
