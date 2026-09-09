@@ -1,3 +1,6 @@
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
+use axum::Json;
 use serde::Serialize;
 use thiserror::Error;
 
@@ -80,6 +83,16 @@ impl Problem {
             detail: err.to_string(),
             instance: instance.to_string(),
         }
+    }
+}
+
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
+        let status =
+            StatusCode::from_u16(self.status_code()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+        let body = Problem::from_error(&self, "unknown");
+        let body = Json(body);
+        (status, body).into_response()
     }
 }
 
