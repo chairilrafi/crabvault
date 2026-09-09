@@ -32,10 +32,7 @@ impl FromRequestParts<AppState> for AuthenticatedApp {
             .and_then(|v| v.to_str().ok())
             .ok_or(ApiError::Unauthorized)?;
 
-        let app = state
-            .config
-            .app_by_key(key)
-            .ok_or(ApiError::Unauthorized)?;
+        let app = state.config.app_by_key(key).ok_or(ApiError::Unauthorized)?;
 
         Ok(AuthenticatedApp {
             name: app.name.clone(),

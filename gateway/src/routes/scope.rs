@@ -2,11 +2,7 @@ use crate::config::GatewayConfig;
 
 /// Reject an operation if the app does not own `bucket`. Returns `Ok(())` when allowed.
 pub fn ensure_scope(config: &GatewayConfig, app_name: &str, bucket: &str) -> Result<(), String> {
-    let allowed = config
-        .app_scopes()
-        .get(app_name)
-        .copied()
-        .unwrap_or(&[]);
+    let allowed = config.app_scopes().get(app_name).copied().unwrap_or(&[]);
     if crate::mapper::app_allows_bucket(allowed, bucket) {
         Ok(())
     } else {

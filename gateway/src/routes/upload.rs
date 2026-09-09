@@ -33,7 +33,9 @@ pub async fn upload(
     body: Bytes,
 ) -> Result<(axum::http::StatusCode, Json<UploadResponse>), ApiError> {
     if !mapper::valid_bucket(&bucket) {
-        return Err(ApiError::BadRequest(format!("invalid bucket name: {bucket}")));
+        return Err(ApiError::BadRequest(format!(
+            "invalid bucket name: {bucket}"
+        )));
     }
     if !mapper::valid_object_path(&path) {
         return Err(ApiError::BadRequest(format!("invalid object path: {path}")));
@@ -46,10 +48,7 @@ pub async fn upload(
         .unwrap_or("application/octet-stream")
         .to_string();
 
-    let should_compress = matches!(
-        query.compress.as_deref(),
-        Some("1" | "true" | "yes" | "on")
-    );
+    let should_compress = matches!(query.compress.as_deref(), Some("1" | "true" | "yes" | "on"));
 
     let (stored, compressed) = if should_compress {
         (compress::compress(&body), true)

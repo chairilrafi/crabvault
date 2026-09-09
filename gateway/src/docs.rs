@@ -48,7 +48,7 @@ fn upload_object() -> UploadResponse {
 )]
 #[allow(dead_code)]
 fn download_object() {}
- 
+
 /// Public download via clean app-scoped URL.
 #[utoipa::path(
     get,
@@ -128,7 +128,9 @@ pub struct ApiDoc;
 
 /// Render the OpenAPI document as JSON.
 pub fn spec_json() -> String {
-    ApiDoc::openapi().to_json().unwrap_or_else(|e| format!("{{\"error\":\"{e}\"}}"))
+    ApiDoc::openapi()
+        .to_json()
+        .unwrap_or_else(|e| format!("{{\"error\":\"{e}\"}}"))
 }
 
 /// A minimal self-contained HTML page showing the spec (works without CDN network in homelab).

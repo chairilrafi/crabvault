@@ -37,7 +37,9 @@ pub async fn public_download(
 
 async fn serve(state: &AppState, bucket: &str, path: &str) -> Result<impl IntoResponse, ApiError> {
     if !mapper::valid_bucket(bucket) {
-        return Err(ApiError::BadRequest(format!("invalid bucket name: {bucket}")));
+        return Err(ApiError::BadRequest(format!(
+            "invalid bucket name: {bucket}"
+        )));
     }
     if !mapper::valid_object_path(path) {
         return Err(ApiError::BadRequest(format!("invalid object path: {path}")));
@@ -46,7 +48,10 @@ async fn serve(state: &AppState, bucket: &str, path: &str) -> Result<impl IntoRe
     let key = if state.config.key_prefix.is_empty() {
         format!("{bucket}/{path}")
     } else {
-        format!("{}/{bucket}/{path}", state.config.key_prefix.trim_end_matches('/'))
+        format!(
+            "{}/{bucket}/{path}",
+            state.config.key_prefix.trim_end_matches('/')
+        )
     };
 
     let bytes = match crate::s3::get_object(&state.s3, bucket, &key).await {
@@ -65,7 +70,10 @@ async fn serve(state: &AppState, bucket: &str, path: &str) -> Result<impl IntoRe
         match compress::decompress(&bytes) {
             Ok(plain) => (
                 plain,
-                Some((header::CONTENT_ENCODING, HeaderValue::from_static("identity"))),
+                Some((
+                    header::CONTENT_ENCODING,
+                    HeaderValue::from_static("identity"),
+                )),
             ),
             Err(_) => (bytes.to_vec(), None),
         }
@@ -77,7 +85,8 @@ async fn serve(state: &AppState, bucket: &str, path: &str) -> Result<impl IntoRe
     if let Some((name, val)) = encoding_header {
         response.headers_mut().insert(name, val);
     }
-    let ctype = HeaderValue::from_str(&content_type).unwrap_or(HeaderValue::from_static("application/octet-stream"));
+    let ctype = HeaderValue::from_str(&content_type)
+        .unwrap_or(HeaderValue::from_static("application/octet-stream"));
     response.headers_mut().insert(header::CONTENT_TYPE, ctype);
     Ok(response)
 }

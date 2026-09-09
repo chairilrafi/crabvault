@@ -22,7 +22,9 @@ pub async fn list(
     Query(query): Query<ListQuery>,
 ) -> Result<Json<ListResponse>, ApiError> {
     if !mapper::valid_bucket(&bucket) {
-        return Err(ApiError::BadRequest(format!("invalid bucket name: {bucket}")));
+        return Err(ApiError::BadRequest(format!(
+            "invalid bucket name: {bucket}"
+        )));
     }
     let prefix = query.prefix.unwrap_or_default();
     if !prefix.is_empty() && !mapper::valid_object_path(&prefix) {
@@ -34,7 +36,10 @@ pub async fn list(
     let stored_prefix = if state.config.key_prefix.is_empty() {
         format!("{bucket}/")
     } else {
-        format!("{}/{bucket}/", state.config.key_prefix.trim_end_matches('/'))
+        format!(
+            "{}/{bucket}/",
+            state.config.key_prefix.trim_end_matches('/')
+        )
     };
     let raw_prefix = if prefix.is_empty() {
         stored_prefix.clone()

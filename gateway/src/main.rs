@@ -14,8 +14,7 @@ use crabvault_gateway::state::AppState;
 async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .init();
 
@@ -36,8 +35,8 @@ async fn main() -> anyhow::Result<()> {
         .unwrap_or(20);
     let limiter = AppLimiter::new(rps, burst);
 
-    let public_base = std::env::var("PUBLIC_BASE_URL")
-        .unwrap_or_else(|_| format!("http://{}", cfg.bind_addr));
+    let public_base =
+        std::env::var("PUBLIC_BASE_URL").unwrap_or_else(|_| format!("http://{}", cfg.bind_addr));
 
     let max_body = std::env::var("MAX_BODY_BYTES")
         .ok()
@@ -61,8 +60,6 @@ async fn main() -> anyhow::Result<()> {
         .with_context(|| format!("failed to bind {bind}"))?;
 
     tracing::info!(app_count = cfg.apps.len(), %bind, "crabvault listening");
-    axum::serve(listener, app)
-        .await
-        .context("server error")?;
+    axum::serve(listener, app).await.context("server error")?;
     Ok(())
 }

@@ -24,7 +24,9 @@ pub async fn delete(
     app: AuthenticatedApp,
 ) -> Result<StatusCode, ApiError> {
     if !mapper::valid_bucket(&bucket) {
-        return Err(ApiError::BadRequest(format!("invalid bucket name: {bucket}")));
+        return Err(ApiError::BadRequest(format!(
+            "invalid bucket name: {bucket}"
+        )));
     }
     if !mapper::valid_object_path(&path) {
         return Err(ApiError::BadRequest(format!("invalid object path: {path}")));
@@ -34,7 +36,10 @@ pub async fn delete(
     let key = if state.config.key_prefix.is_empty() {
         format!("{bucket}/{path}")
     } else {
-        format!("{}/{bucket}/{path}", state.config.key_prefix.trim_end_matches('/'))
+        format!(
+            "{}/{bucket}/{path}",
+            state.config.key_prefix.trim_end_matches('/')
+        )
     };
 
     crate::s3::delete_object(&state.s3, &bucket, &key)

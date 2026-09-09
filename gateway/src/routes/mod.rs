@@ -39,7 +39,10 @@ pub fn router() -> Router<AppState> {
                 .delete(delete::delete),
         )
         .route("/v1/buckets/{bucket}", get(list::list))
-        .route("/files/{app}/{bucket}/{path}", get(download::public_download))
+        .route(
+            "/files/{app}/{bucket}/{path}",
+            get(download::public_download),
+        )
         .route("/openapi.json", get(openapi_json))
         .route("/docs", get(docs_page))
 }
