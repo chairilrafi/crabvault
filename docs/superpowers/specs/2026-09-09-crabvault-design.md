@@ -24,6 +24,7 @@ to learn Rust from.
 - OpenAPI spec served by the gateway so any project can point Scalar/Swagger at it.
 - Easy self-host: single `docker compose up` (RustFS + gateway + Caddy reverse proxy for TLS).
 - Open-source friendly: MIT license, config via TOML + env, `.env.example`, no secrets committed.
+- All user-facing text (errors, success, info) is in English.
 
 ### Non-Goals (v1)
 - Encryption at rest or app-level payload encryption.
