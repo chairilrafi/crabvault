@@ -1,0 +1,56 @@
+# Deployment compose for a homelab that ALREADY runs RustFS and Caddy.
+#
+# Only the gateway is deployed here; it pulls a prebuilt image from GHCR. There is
+# no `build:` section and no RustFS service — point it at your existing store.
+#
+# Typical use (on the homelab, usually driven by CI):
+#   cd crabvault/infra
+#   cp deploy.env.example deploy.env    # fill in secrets/values
+#   docker compose -f docker-compose.deploy.yml --env-file deploy.env up -d
+#
+# Networking: if your existing Caddy/RustFS live in another compose project, put
+# the gateway on that same external network so Caddy can reach it by name.
+
+name: crabvault
+
+services:
+  gateway:
+    image: ${CRABVAULT_IMAGE:-ghcr.io/chairilrafi11/crabvault:latest}
+    pull_policy: always
+    environment:
+      # --- S3 / RustFS (existing homelab store) ---
+      S3_ENDPOINT: ${S3_ENDPOINT:?set S3_ENDPOINT to your RustFS S3 URL}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+
+      # --- Public URLs (two hostnames fronted by your existing Caddy) ---
+      # Read URLs returned on upload:
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://assets.chairil.net}
+      CRABVAULT_CONFIG: /config/gateway.toml
+
+      # --- Limits / rate limiting ---
+      RATE_LIMIT_REQUESTS_PER_MINUTE: ${RATE_LIMIT_REQUESTS_PER_MINUTE:-600}
+      RATE_LIMIT_BURST: ${RATE_LIMIT_BURST:-20}
+      MAX_BODY_BYTES: ${MAX_BODY_BYTES:-10485760}
+      RUST_LOG: ${RUST_LOG:-info}
+    volumes:
+      - ${CRABVAULT_CONFIG_PATH:-./config/gateway.toml}:/config/gateway.toml:ro
+    ports:
+      # Bind to loopback by default; your existing Caddy proxies from the host.
+      # 9000/9001 are used by RustFS (S3/console); the gateway sits next to them on 9002.
+      - "${GATEWAY_BIND:-127.0.0.1:9002}:8080"
+    networks:
+      - crabvault
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+networks:
+  crabvault:
+    name: ${CRABVAULT_NETWORK:-crabvault}
+    external: ${CRABVAULT_NETWORK_EXTERNAL:-false}

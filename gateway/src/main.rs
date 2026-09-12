@@ -52,6 +52,8 @@ async fn main() -> anyhow::Result<()> {
 
     let app = routes::router()
         .with_state(state)
+        .layer(tower_http::trace::TraceLayer::new_for_http())
+        .layer(tower_http::cors::CorsLayer::permissive())
         .layer(DefaultBodyLimit::max(max_body));
 
     let bind = cfg.bind_addr.clone();

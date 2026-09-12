@@ -3,6 +3,8 @@
 config/gateway.toml
 gateway/config/gateway.toml
 infra/.env
+infra/deploy.env
+infra/config/gateway.toml
 *.local
 /data
 /logs

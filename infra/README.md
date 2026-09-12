@@ -1,6 +1,14 @@
 # Running Crabvault with Docker Compose
 
-This brings up the full stack for a homelab:
+There are two compose files:
+
+- **`docker-compose.yml`** — full local/all-in-one stack: RustFS + gateway + Caddy.
+  Use this to try Crabvault from scratch.
+- **`docker-compose.deploy.yml`** — deploy only the gateway as a prebuilt GHCR image
+  against an existing RustFS/Caddy. This is the homelab production path; see
+  [DEPLOY.md](DEPLOY.md).
+
+This page covers the all-in-one stack for a homelab:
 
 | Service   | Image                     | Purpose                                    | Port        |
 | --------- | ------------------------- | ------------------------------------------ | ----------- |
@@ -59,6 +67,11 @@ Caddy obtains a Let's Encrypt certificate automatically.
 - Buckets must exist before uploads. Crabvault does not create them (see non-goals).
 - If host ports `9000/9001` are taken (e.g. a MinIO container), remap RustFS's published
   ports by editing the `ports:` list under `rustfs` in `docker-compose.yml`.
+
+## Deploying against an existing RustFS (homelab production)
+
+See [DEPLOY.md](DEPLOY.md) for the CI/CD walkthrough (GitHub Actions + self-hosted
+runner, image from GHCR, `docker-compose.deploy.yml`).
 
 ## Live smoke test
 

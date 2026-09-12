@@ -1,0 +1,22 @@
+# Caddy snippet for the homelab gateway. Add to your existing Caddyfile.
+#
+# Two public hostnames, both handled by the SAME gateway:
+#   - assets.chairil.net     -> public reads (/files/...)
+#   - crabvault.chairil.net  -> API (/v1/... , /openapi.json, /docs, /health)
+#
+# The gateway runs on the Docker host at 127.0.0.1:9002 (see GATEWAY_BIND in
+# deploy.env). If your Caddy runs in Docker on the same host, use
+# `reverse_proxy host.docker.internal:9002` (Docker Desktop) or the gateway's
+# container name on a shared external network instead.
+
+assets.chairil.net {
+    reverse_proxy 127.0.0.1:9002
+    # Public content: cache aggressively at the edge.
+    header Cache-Control "public, max-age=86400"
+}
+
+crabvault.chairil.net {
+    reverse_proxy 127.0.0.1:9002
+    # API responses should not be cached.
+    header Cache-Control "no-store"
+}
