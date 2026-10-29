@@ -31,15 +31,12 @@ pub async fn list(
         return Err(ApiError::BadRequest(format!("invalid prefix: {prefix}")));
     }
 
-    // Objects are stored under key_prefix + bucket/...; strip the prefix from the
-    // returned keys so clients see logical (unprefixed) paths.
-    let stored_prefix = if state.config.key_prefix.is_empty() {
-        format!("{bucket}/")
+    // Objects are stored under key_prefix + path; strip the optional prefix from
+    // the returned keys so clients see logical (unprefixed) paths.
+    let stored_prefix = if state.config.key_prefix.trim_matches('/').is_empty() {
+        String::new()
     } else {
-        format!(
-            "{}/{bucket}/",
-            state.config.key_prefix.trim_end_matches('/')
-        )
+        format!("{}/", state.config.key_prefix.trim_matches('/'))
     };
     let raw_prefix = if prefix.is_empty() {
         stored_prefix.clone()

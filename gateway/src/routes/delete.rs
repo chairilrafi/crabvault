@@ -23,6 +23,7 @@ pub async fn delete(
     Path((bucket, path)): Path<(String, String)>,
     app: AuthenticatedApp,
 ) -> Result<StatusCode, ApiError> {
+    let path = path.trim_start_matches('/').to_string();
     if !mapper::valid_bucket(&bucket) {
         return Err(ApiError::BadRequest(format!(
             "invalid bucket name: {bucket}"
@@ -33,13 +34,11 @@ pub async fn delete(
     }
     scope::ensure_scope(&state.config, &app.name, &bucket).map_err(ApiError::Forbidden)?;
 
-    let key = if state.config.key_prefix.is_empty() {
-        format!("{bucket}/{path}")
+    let prefix = state.config.key_prefix.trim_matches('/');
+    let key = if prefix.is_empty() {
+        path.clone()
     } else {
-        format!(
-            "{}/{bucket}/{path}",
-            state.config.key_prefix.trim_end_matches('/')
-        )
+        format!("{prefix}/{path}")
     };
 
     crate::s3::delete_object(&state.s3, &bucket, &key)

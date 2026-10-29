@@ -22,7 +22,7 @@ pub struct UploadQuery {
 
 /// Upload raw bytes as an object. Requires `X-API-Key`.
 ///
-/// The object is stored under `key_prefix` + `{bucket}/{path}` in the backing store.
+/// The object is stored under `key_prefix` + `{path}` in the backing bucket.
 /// Returns `201` with the public URL and metadata, or an RFC 7807 problem on error.
 pub async fn upload(
     State(state): State<AppState>,
@@ -32,6 +32,7 @@ pub async fn upload(
     app: AuthenticatedApp,
     body: Bytes,
 ) -> Result<(axum::http::StatusCode, Json<UploadResponse>), ApiError> {
+    let path = path.trim_start_matches('/').to_string();
     if !mapper::valid_bucket(&bucket) {
         return Err(ApiError::BadRequest(format!(
             "invalid bucket name: {bucket}"
@@ -78,13 +79,14 @@ pub async fn upload(
     ))
 }
 
-/// Build the physical object key from key prefix + bucket + logical path.
-pub fn build_key(key_prefix: &str, bucket: &str, path: &str) -> String {
+/// Build the physical object key from key prefix + logical path.
+/// The bucket is a real S3 bucket, so it is never repeated inside the key.
+pub fn build_key(key_prefix: &str, _bucket: &str, path: &str) -> String {
     let prefix = key_prefix.trim_matches('/');
     if prefix.is_empty() {
-        format!("{bucket}/{path}")
+        path.to_string()
     } else {
-        format!("{prefix}/{bucket}/{path}")
+        format!("{prefix}/{path}")
     }
 }
 
@@ -94,14 +96,14 @@ mod tests {
 
     #[test]
     fn key_without_prefix() {
-        assert_eq!(build_key("", "avatars", "u1.png"), "avatars/u1.png");
+        assert_eq!(build_key("", "avatars", "u1.png"), "u1.png");
     }
 
     #[test]
     fn key_with_prefix_trims_slashes() {
         assert_eq!(
             build_key("/crabvault/", "avatars", "u1.png"),
-            "crabvault/avatars/u1.png"
+            "crabvault/u1.png"
         );
     }
 }

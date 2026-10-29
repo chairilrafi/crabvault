@@ -10,7 +10,7 @@ struct UploadOk(UploadResponse);
 /// Upload an object (raw bytes body). Requires `X-API-Key`.
 #[utoipa::path(
     post,
-    path = "/v1/buckets/{bucket}/objects/{path}",
+    path = "/v1/buckets/{bucket}/objects/{*path}",
     request_body = Vec<u8>,
     params(
         ("bucket" = String, Path, description = "Bucket name (snake_case)"),
@@ -34,7 +34,7 @@ fn upload_object() -> UploadResponse {
 /// Download an object's bytes.
 #[utoipa::path(
     get,
-    path = "/v1/buckets/{bucket}/objects/{path}",
+    path = "/v1/buckets/{bucket}/objects/{*path}",
     params(
         ("bucket" = String, Path, description = "Bucket name"),
         ("path" = String, Path, description = "Object path"),
@@ -52,7 +52,7 @@ fn download_object() {}
 /// Public download via clean app-scoped URL.
 #[utoipa::path(
     get,
-    path = "/files/{app}/{bucket}/{path}",
+    path = "/files/{app}/{bucket}/{*path}",
     params(
         ("app" = String, Path, description = "App name"),
         ("bucket" = String, Path, description = "Bucket name"),
@@ -90,7 +90,7 @@ fn list_objects() -> ListResponse {
 /// Delete an object. Requires `X-API-Key`.
 #[utoipa::path(
     delete,
-    path = "/v1/buckets/{bucket}/objects/{path}",
+    path = "/v1/buckets/{bucket}/objects/{*path}",
     params(
         ("bucket" = String, Path, description = "Bucket name"),
         ("path" = String, Path, description = "Object path"),
@@ -188,8 +188,8 @@ mod tests {
         let v: serde_json::Value = serde_json::from_str(&json).expect("valid json");
         assert!(v.get("paths").is_some());
         let paths = v["paths"].as_object().unwrap();
-        assert!(paths.contains_key("/v1/buckets/{bucket}/objects/{path}"));
-        assert!(paths.contains_key("/files/{app}/{bucket}/{path}"));
+        assert!(paths.contains_key("/v1/buckets/{bucket}/objects/{*path}"));
+        assert!(paths.contains_key("/files/{app}/{bucket}/{*path}"));
         assert!(paths.contains_key("/v1/buckets/{bucket}"));
     }
 

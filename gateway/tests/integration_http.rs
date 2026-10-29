@@ -70,14 +70,14 @@ async fn upload_rejects_invalid_path_before_s3() {
 
 #[tokio::test]
 async fn path_traversal_does_not_route() {
-    // ".." segments are normalized away by the HTTP layer, so traversal attempts
-    // never match a route and fall through to 404 rather than touching data.
+    // Traversal attempts are rejected by the snake_case/path validator before any
+    // S3 call. With wildcard object routes this surfaces as 400 (bad path), not 404.
     let req = Request::builder()
         .method("GET")
         .uri("/files/accounts/avatars/../evil.png")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(send(req).await, StatusCode::NOT_FOUND);
+    assert_eq!(send(req).await, StatusCode::BAD_REQUEST);
 }
 
 #[tokio::test]

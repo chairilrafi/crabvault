@@ -23,7 +23,7 @@ pub async fn download(
     State(state): State<AppState>,
     Path((bucket, path)): Path<(String, String)>,
 ) -> Result<impl IntoResponse, ApiError> {
-    serve(&state, &bucket, &path).await
+    serve(&state, &bucket, path.trim_start_matches('/')).await
 }
 
 /// Download via `/files/{app}/{bucket}/{path}` (public read, app-scoped URL).
@@ -32,7 +32,7 @@ pub async fn public_download(
     Path((app, bucket, path)): Path<(String, String, String)>,
 ) -> Result<impl IntoResponse, ApiError> {
     validate_app_segment(&app)?;
-    serve(&state, &bucket, &path).await
+    serve(&state, &bucket, path.trim_start_matches('/')).await
 }
 
 async fn serve(state: &AppState, bucket: &str, path: &str) -> Result<impl IntoResponse, ApiError> {
@@ -45,13 +45,11 @@ async fn serve(state: &AppState, bucket: &str, path: &str) -> Result<impl IntoRe
         return Err(ApiError::BadRequest(format!("invalid object path: {path}")));
     }
 
-    let key = if state.config.key_prefix.is_empty() {
-        format!("{bucket}/{path}")
+    let prefix = state.config.key_prefix.trim_matches('/');
+    let key = if prefix.is_empty() {
+        path.to_string()
     } else {
-        format!(
-            "{}/{bucket}/{path}",
-            state.config.key_prefix.trim_end_matches('/')
-        )
+        format!("{prefix}/{path}")
     };
 
     let bytes = match crate::s3::get_object(&state.s3, bucket, &key).await {
