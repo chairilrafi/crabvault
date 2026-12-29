@@ -89,10 +89,11 @@ allowed_buckets = ["avatars", "documents/*"]
 
 ## 4. API & data model
 
-A **bucket** is a logical container name (snake_case, ≤64 chars, starts with a letter). An
-**object** lives under `{bucket}/{path}` where `path` may contain nested snake_case segments
-and an optional trailing file extension. Every stored object is physically addressed as
-`{key_prefix}/{bucket}/{path}`.
+A **bucket** is a logical container name (snake_case, ≤64 chars, starts with a letter) that
+maps directly to a real S3 bucket. An **object** lives under `{bucket}/{path}` where `path`
+may contain nested snake_case segments and an optional trailing file extension. Every stored
+object is physically addressed inside `{bucket}` as `{key_prefix}/{path}` (or `{path}` when
+`key_prefix` is empty).
 
 ### Conventions
 

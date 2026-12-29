@@ -50,8 +50,7 @@ async fn main() -> anyhow::Result<()> {
         public_base_url: public_base,
     };
 
-    let app = routes::router()
-        .with_state(state)
+    let app = routes::router_with_state(state)
         .layer(tower_http::trace::TraceLayer::new_for_http())
         .layer(tower_http::cors::CorsLayer::permissive())
         .layer(DefaultBodyLimit::max(max_body));

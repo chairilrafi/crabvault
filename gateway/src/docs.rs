@@ -178,6 +178,23 @@ curl -X DELETE 'http://localhost:8080/v1/buckets/avatars/objects/user_1.png' \
     )
     .replace("{spec}", &spec)
 }
+/// Interactive Scalar API reference page backed by `/openapi.json`.
+pub fn scalar_html() -> String {
+    r#"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crabvault API Reference</title>
+</head>
+<body>
+<script id="api-reference" data-url="/openapi.json"></script>
+<script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+</body>
+</html>"#
+        .to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,5 +215,13 @@ mod tests {
         let html = docs_html();
         assert!(html.contains("Crabvault API"));
         assert!(html.contains("openapi"));
+        assert!(html.contains("/scalar"));
+    }
+
+    #[test]
+    fn scalar_html_references_openapi() {
+        let html = scalar_html();
+        assert!(html.contains("/openapi.json"));
+        assert!(html.contains("@scalar/api-reference"));
     }
 }
