@@ -43,7 +43,9 @@ fn valid_path_segment(segment: &str, allow_extension: bool) -> bool {
     }
     match segment.rsplit_once('.') {
         Some((base, ext)) => {
-            valid_slug_segment(base) && !ext.is_empty() && ext.chars().all(|c| c.is_ascii_alphanumeric())
+            valid_slug_segment(base)
+                && !ext.is_empty()
+                && ext.chars().all(|c| c.is_ascii_alphanumeric())
         }
         None => valid_slug_segment(segment),
     }
