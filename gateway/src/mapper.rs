@@ -16,16 +16,36 @@ pub fn valid_segment(segment: &str) -> bool {
     true
 }
 
+/// Returns `true` if `segment` is a valid kebab/snake identifier segment.
+/// Allowed: lowercase letters, digits, underscores, hyphens; must start with a letter and not end with `-`.
+fn valid_slug_segment(segment: &str) -> bool {
+    let mut chars = segment.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    if !first.is_ascii_lowercase() {
+        return false;
+    }
+    let mut last = first;
+    for c in chars {
+        if !(c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-') {
+            return false;
+        }
+        last = c;
+    }
+    last != '-'
+}
+
 /// Validate a single path segment, optionally allowing a file extension (e.g. `photo.png`).
 fn valid_path_segment(segment: &str, allow_extension: bool) -> bool {
     if !allow_extension {
-        return valid_segment(segment);
+        return valid_slug_segment(segment);
     }
     match segment.rsplit_once('.') {
         Some((base, ext)) => {
-            valid_segment(base) && !ext.is_empty() && ext.chars().all(|c| c.is_ascii_alphanumeric())
+            valid_slug_segment(base) && !ext.is_empty() && ext.chars().all(|c| c.is_ascii_alphanumeric())
         }
-        None => valid_segment(segment),
+        None => valid_slug_segment(segment),
     }
 }
 
@@ -42,7 +62,7 @@ pub fn valid_object_path(path: &str) -> bool {
 
 /// Validate a bucket name.
 pub fn valid_bucket(name: &str) -> bool {
-    !name.is_empty() && name.len() <= 64 && valid_segment(name) && !name.starts_with('-')
+    !name.is_empty() && name.len() <= 64 && valid_slug_segment(name)
 }
 
 /// Check whether the app is allowed to write into `bucket` given its allowed_buckets.
@@ -76,11 +96,13 @@ mod tests {
     #[test]
     fn object_path_validation() {
         assert!(valid_object_path("avatars/user_1/profile_photo.png"));
+        assert!(valid_object_path("padel-a/proofs/receipt-01.png"));
         assert!(valid_object_path("avatars"));
         assert!(valid_object_path("a/b_c/d.ext"));
         assert!(!valid_object_path("avatars//double"));
         assert!(!valid_object_path("root/User"));
         assert!(!valid_object_path("root/.hidden"));
+        assert!(!valid_object_path("padel-/proofs"));
         assert!(!valid_object_path(""));
         assert!(!valid_object_path("../evil"));
     }
@@ -88,6 +110,10 @@ mod tests {
     #[test]
     fn bucket_validation() {
         assert!(valid_bucket("avatars"));
+        assert!(valid_bucket("sitrin-stg"));
+        assert!(valid_bucket("sesify-stg"));
+        assert!(!valid_bucket("-leading"));
+        assert!(!valid_bucket("trailing-"));
         assert!(!valid_bucket("Avatars"));
         assert!(!valid_bucket("a".repeat(65).as_str()));
     }
