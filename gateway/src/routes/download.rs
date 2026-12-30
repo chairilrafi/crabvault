@@ -11,7 +11,7 @@ use crate::state::AppState;
 /// The app segment is informational: the bucket is already globally unique and paths are
 /// validated on upload. `/files/{app}/...` exists purely as a clean public URL shape.
 fn validate_app_segment(app: &str) -> Result<(), ApiError> {
-    if mapper::valid_segment(app) {
+    if mapper::valid_slug_segment(app) {
         Ok(())
     } else {
         Err(ApiError::BadRequest(format!("invalid app segment: {app}")))
@@ -130,7 +130,9 @@ mod tests {
     #[test]
     fn validates_app_segments() {
         assert!(validate_app_segment("accounts").is_ok());
+        assert!(validate_app_segment("sesify-stg").is_ok());
         assert!(validate_app_segment("Accounts").is_err());
-        assert!(validate_app_segment("has-dash").is_err());
+        assert!(validate_app_segment("-leading").is_err());
+        assert!(validate_app_segment("trailing-").is_err());
     }
 }

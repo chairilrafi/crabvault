@@ -18,7 +18,7 @@ pub fn valid_segment(segment: &str) -> bool {
 
 /// Returns `true` if `segment` is a valid kebab/snake identifier segment.
 /// Allowed: lowercase letters, digits, underscores, hyphens; must start with a letter and not end with `-`.
-fn valid_slug_segment(segment: &str) -> bool {
+pub fn valid_slug_segment(segment: &str) -> bool {
     let mut chars = segment.chars();
     let Some(first) = chars.next() else {
         return false;
